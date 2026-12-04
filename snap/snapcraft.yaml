@@ -296,7 +296,6 @@ apps:
       - network-bind
       - hardware-observe
       - opengl
-      - process-control
       - home
 
   server-webui:
