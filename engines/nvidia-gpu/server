@@ -46,10 +46,16 @@ if ! grep -qE '^[[:space:]]*CUDA[0-9]+:' <<< "$devices"; then
   exit 1
 fi
 
+engram_shard_dir="$SNAP_COMMON/model-weights"
+engram_shard_path="$engram_shard_dir/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
+echo "Downloading model engram..."
+hf download unsloth/Qwen4-35B-A3B-GGUF engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file --local-dir "$engram_shard_dir"
+
 set -x
 # Adding --no-warmup to skip the model warmup phase during server startup in order to reduce resource usage if not needed.
 exec llama-server \
   --model "$MODEL_FILE" \
+  --shard "$engram_shard_path" \
   --alias "$model_name" \
   "${mmproj_args[@]}" \
   --port "$port" \

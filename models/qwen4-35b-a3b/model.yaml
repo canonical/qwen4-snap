@@ -14,14 +14,11 @@ capabilities:
 
 components:
   - mmproj-35b-a3b-bf16-gguf
-  - model-35b-a3b-q4-k-xl-1-of-8
-  - model-35b-a3b-q4-k-xl-2-of-8
-  - model-35b-a3b-q4-k-xl-3-of-8
-  - model-35b-a3b-q4-k-xl-4-of-8
-  - model-35b-a3b-q4-k-xl-5-of-8
-  - model-35b-a3b-q4-k-xl-6-of-8
-  - model-35b-a3b-q4-k-xl-7-of-8
-  - model-35b-a3b-q4-k-xl-8-of-8
+  - model-35b-a3b-q4-k-xl-1-of-5
+  - model-35b-a3b-q4-k-xl-2-of-5
+  - model-35b-a3b-q4-k-xl-3-of-5
+  - model-35b-a3b-q4-k-xl-4-of-5
+  - model-35b-a3b-q4-k-xl-5-of-5
 
 environment:
   # The model is split into multiple shards, maintained in individual component directories.
@@ -30,22 +27,16 @@ environment:
   # The model file path is set to the first shard's symlink:
   - MMPROJ_FILE=$SNAP_COMPONENTS/mmproj-35b-a3b-bf16-gguf/mmproj-BF16.gguf
   - SHARDS_DIR=/tmp/model-35b-a3b-q4-k-xl-shards
-  - MODEL_FILE=$SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00008.gguf
+  - MODEL_FILE=$SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00005.gguf
 
 layout:
-  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00008.gguf:
-    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-1-of-8/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00008.gguf
-  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00008.gguf:
-    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-2-of-8/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00008.gguf
-  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00003-of-00008.gguf:
-    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-3-of-8/Qwen4-35B-A3B-UD-Q4_K_XL-00003-of-00008.gguf
-  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00004-of-00008.gguf:
-    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-4-of-8/Qwen4-35B-A3B-UD-Q4_K_XL-00004-of-00008.gguf
-  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00005-of-00008.gguf:
-    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-5-of-8/Qwen4-35B-A3B-UD-Q4_K_XL-00005-of-00008.gguf
-  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00006-of-00008.gguf:
-    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-6-of-8/Qwen4-35B-A3B-UD-Q4_K_XL-00006-of-00008.gguf
-  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00007-of-00008.gguf:
-    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-7-of-8/Qwen4-35B-A3B-UD-Q4_K_XL-00007-of-00008.gguf
-  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00008-of-00008.gguf:
-    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-8-of-8/Qwen4-35B-A3B-UD-Q4_K_XL-00008-of-00008.gguf
+  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00005.gguf:
+    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-1-of-5/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00005.gguf
+  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00005.gguf:
+    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-2-of-5/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00005.gguf
+  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00003-of-00005.gguf:
+    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-3-of-5/Qwen4-35B-A3B-UD-Q4_K_XL-00003-of-00005.gguf
+  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00004-of-00005.gguf:
+    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-4-of-5/Qwen4-35B-A3B-UD-Q4_K_XL-00004-of-00005.gguf
+  $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00005-of-00005.gguf:
+    symlink: $SNAP_COMPONENTS/model-35b-a3b-q4-k-xl-5-of-5/Qwen4-35B-A3B-UD-Q4_K_XL-00005-of-00005.gguf
