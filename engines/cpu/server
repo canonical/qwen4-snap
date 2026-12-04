@@ -24,7 +24,7 @@ if [ "${mtp_enabled}" = "true" ]; then
 fi
 
 engram_shard_dir="$SNAP_COMMON/model-weights"
-engram_shard_path="$engram_shard_dir/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
+engram_shard_path="$engram_shard_dir/engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
 echo "Downloading model engram..."
 hf download unsloth/Qwen4-35B-A3B-GGUF --include "engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file" --local-dir "$engram_shard_dir"
 
