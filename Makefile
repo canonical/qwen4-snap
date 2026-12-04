@@ -1,14 +1,14 @@
 SHELL := /bin/bash
 
-.PHONY: all help init build install upload smoke-test install-deps init-submodules download-models
-
 # Always run `hf` via pipx to avoid relying on local `hf` installations.
 hf := pipx run --spec "huggingface_hub[cli]" hf
 
-# TODO: Replace with snap name
-SNAP_NAME ?= gemma4 
-
+SNAP_NAME ?= qwen4
 ENGINE ?= cpu
+
+.PHONY: all help init init-submodules install-deps download-models \
+	model-35b-a3b-q4-k-xl \
+	build install upload smoke-test
 
 all: help
 
@@ -57,10 +57,11 @@ init-submodules:
 		git submodule update --init; \
 	fi
 
-# TODO: Update to match the expected model(s):
-download-models: download-model-E4B-Q4_K_M
+download-models: model-35b-a3b-q4-k-xl
 
-# TODO: Update to match the model. Add one target per model.
-download-model-E4B-Q4_K_M:
-	$(hf) download unsloth/gemma-4-E4B-it-GGUF gemma-4-E4B-it-Q4_K_M.gguf \
-		--local-dir model-weights/model-e4b-q4-k-m-gguf/
+model-35b-a3b-q4-k-xl:
+	@echo "Downloading Qwen 4 35B A3B model weights..."
+	$(hf) download inference-snaps/Qwen4-35B-A3B-GGUF-5GB \
+		--local-dir components/model-35b-a3b-q4-k-xl-gguf
+	$(hf) download unsloth/Qwen4-35B-A3B-GGUF mmproj-BF16.gguf \
+		--local-dir components/mmproj-35b-a3b-bf16-gguf/

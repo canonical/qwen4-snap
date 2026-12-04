@@ -2,7 +2,7 @@ name: Agentic Snap Test
 
 on:
   schedule:
-    - cron: "50 5 * * 4" # Weekly on Thursday
+    - cron: "30 10 * * 1" # Weekly on Monday
 
 jobs:
   ai-test:
@@ -11,8 +11,7 @@ jobs:
       - name: Run test
         uses: canonical/inference-snaps-dev/.github/actions/agentic-test@v2
         with:
-          # TODO: Replace with the snap name.
-          snap-name: <snap-name>
+          snap-name: qwen4
           snap-channel: beta
           create-issues: true
           openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}

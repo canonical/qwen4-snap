@@ -1,0 +1,319 @@
+name: qwen4
+title: Qwen 4
+base: core24
+summary: Local AI with Qwen 4 inference snap
+description: |
+  Qwen 4 is an efficient multimodal instruction-tuned model with vision capabilities.
+
+  Use this snap to quickly install an optimized environment for local inference with Qwen 4.
+
+  The snap includes the following hardware-optimized inference engines:
+
+  * cpu: CPU-optimized for workstations
+  * nvidia-gpu: CUDA-optimized for workstation GPUs
+
+  The most suitable engine is automatically selected based on the available hardware.
+
+  **Install:**
+
+  `sudo snap install qwen4`
+
+  **Run:**
+
+  `qwen4`
+
+  Some accelerators require extra drivers to be usable with this snap:
+  https://documentation.ubuntu.com/inference-snaps/how-to/setup/drivers/
+
+  **License:**
+
+  The Qwen 4 model is provided by Alibaba under the Apache 2.0 license:
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  The licenses of all the bundled software can be found after installing the snap at
+  `/snap/qwen4/current/usr/share/doc`.
+
+icon: snap/gui/icon-256.png
+website: https://documentation.ubuntu.com/inference-snaps
+source-code: https://github.com/canonical/qwen4-snap
+issues: https://github.com/canonical/inference-snaps/issues
+
+adopt-info: version
+
+grade: stable
+confinement: strict
+compression: lzo
+
+assumes:
+  - snapd2.68 # for components support
+
+platforms:
+  amd64:
+  arm64:
+
+slots:
+  provider:
+    interface: content
+    content: inference-provider
+    source:
+      read:
+        - $SNAP_COMMON/share/provider
+
+plugs:
+  # To allow side-loading models into server (root daemon) from user home directory
+  home:
+    read: all
+  # Needed when using the vulkan engine
+  gpu-2404:
+    interface: content
+    target: $SNAP/gpu-2404
+
+environment:
+  SNAP_COMPONENTS: /snap/$SNAP_INSTANCE_NAME/components/$SNAP_REVISION
+  ARCH_TRIPLET: $CRAFT_ARCH_TRIPLET_BUILD_FOR
+  # This is to find the intel.icd file, containing the path to libigdrcl.so
+  # Required for Intel GPU detection and communication
+  OCL_ICD_VENDORS: $SNAP/etc/OpenCL/vendors
+
+layout:
+  # OpenCL looks in /etc/OpenCL/vendors for .icd files containing the paths to shared objects
+  /etc/OpenCL/vendors:
+    bind: $SNAP/etc/OpenCL/vendors
+  # Intel icd files use an absolute path to Intel OpenCL shared objects. Use a layout to mount the so files at the expected location
+  /usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/intel-opencl:
+    bind: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/intel-opencl
+  # Under wsl the libraries are expected in /usr/lib/wsl
+  /usr/lib/wsl:
+    bind: $SNAP_COMMON/usr/lib/wsl
+
+hooks:
+  install:
+    plugs: &install-plugs
+      # For hardware detection
+      - hardware-observe
+      - opengl
+  post-refresh:
+    plugs: *install-plugs
+
+parts:
+  version:
+    after: [cli]
+    plugin: nil
+    source: . # To regenerate the git hash on every change
+    build-packages:
+      - jq
+      - git
+    override-pull: |
+      # Do nothing. This significantly reduces build time when sourcing large files.
+    override-build: |
+      set -eo pipefail
+      cli_version=$($CRAFT_STAGE/bin/qwen4 version --format=json | jq .cli --raw-output)
+      git_hash=$(git -C "$SNAPCRAFT_PROJECT_DIR" describe --always)
+      craftctl set version="${cli_version#v}+${git_hash}"
+
+  cli:
+    source:
+      - on amd64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-amd64.tar.xz
+      - on arm64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-arm64.tar.xz
+    plugin: dump
+    override-build: |
+
+      # For tab completion
+      ln --symbolic ./modelctl bin/qwen4
+
+      craftctl default
+
+  cli-dependencies:
+    plugin: nil
+    stage-packages:
+      - pciutils # lspci
+      - clinfo # used for Intel GPU vRAM detection. It depends on intel-opencl-icd
+
+  # Used for NVIDIA vRAM and CUDA Capability detection.
+  # Only the binary is included to avoid staging libraries, which should instead be provided by the host through the opengl interface.
+  cli-nvidia-smi:
+    plugin: nil
+    build-packages:
+      - nvidia-utils-580
+    override-build: |
+      mkdir -p $CRAFT_PART_INSTALL/usr/bin
+      cp /usr/bin/nvidia-smi $CRAFT_PART_INSTALL/usr/bin/
+
+      license_dir=$CRAFT_PART_INSTALL/usr/share/doc/nvidia-utils-580/
+      mkdir -p $license_dir
+      cp /usr/share/doc/nvidia-utils-580/copyright $license_dir/
+
+  # OpenCL ICD and libigdgmm are required for Intel GPU vRAM lookup with clinfo
+  cli-intel-opencl-icd:
+    source: https://github.com/canonical/intel-compute-runtime-bundle.git
+    source-tag: 26.22.38646.4
+    plugin: make
+    make-parameters:
+      - BUNDLE=intel-opencl-icd
+    build-packages:
+      - wget
+
+  webui:
+    plugin: dump
+    source: https://github.com/canonical/inference-snaps-webui/releases/download/v1.1.1/inference-snaps-webui.tar.xz
+    organize:
+      "*": webui/
+
+  engines:
+    source: engines
+    plugin: dump
+    organize:
+      "*": engines/
+
+  models:
+    source: models
+    plugin: dump
+    organize:
+      "*": models/
+
+  runtimes:
+    source: runtimes
+    plugin: dump
+    organize:
+      "*": runtimes/
+
+  scripts:
+    source: scripts
+    plugin: dump
+    stage-packages:
+      - jq
+    organize:
+      "server.sh": bin/
+      "server-webui.sh": bin/
+
+  local-component-files:
+     # Use the cmake plugin instead of "dump" to prevent unwanted copies
+     # See https://github.com/canonical/craft-parts/issues/1609
+    plugin: cmake
+    source: components
+    override-build: |
+      cp -rf --archive --link --no-dereference ${CRAFT_PART_SRC}/* ${CRAFT_PART_INSTALL}
+    organize:
+      "mmproj-35b-a3b-bf16-gguf/*": (component/mmproj-35b-a3b-bf16-gguf)
+      "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00008.gguf": (component/model-35b-a3b-q4-k-xl-1-of-8)
+      "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00008.gguf": (component/model-35b-a3b-q4-k-xl-2-of-8)
+      "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00003-of-00008.gguf": (component/model-35b-a3b-q4-k-xl-3-of-8)
+      "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00004-of-00008.gguf": (component/model-35b-a3b-q4-k-xl-4-of-8)
+      "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00005-of-00008.gguf": (component/model-35b-a3b-q4-k-xl-5-of-8)
+      "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00006-of-00008.gguf": (component/model-35b-a3b-q4-k-xl-6-of-8)
+      "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00007-of-00008.gguf": (component/model-35b-a3b-q4-k-xl-7-of-8)
+      "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00008-of-00008.gguf": (component/model-35b-a3b-q4-k-xl-8-of-8)
+    prime:
+      # Exclude everything not explicitly organized
+      - -*
+
+  llamacpp:
+    plugin: dump
+    source:
+      - on amd64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-amd64.tar.gz
+      - on arm64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-arm64.tar.gz
+    stage-packages:
+      - libgomp1
+    override-build: |
+      # Move license files to be included in the snap, not the component
+      mkdir -p $CRAFT_PRIME/usr/share/doc/
+      mv licenses $CRAFT_PRIME/usr/share/doc/llama.cpp
+      craftctl default
+    organize:
+      "*": (component/llamacpp)
+
+  llamacpp-cuda:
+    plugin: dump
+    source:
+      - on amd64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-amd64+cuda12.9.tar.gz
+      - on arm64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.11.1/llamacpp-arm64+cuda12.9.tar.gz
+    stage-packages:
+      - libgomp1
+    override-build: |
+      # Move license files to be included in the snap, not the component
+      mkdir -p $CRAFT_PRIME/usr/share/doc/
+      mv licenses $CRAFT_PRIME/usr/share/doc/llama.cpp+cuda
+      craftctl default
+    organize:
+      "*": (component/llamacpp-cuda)
+
+  notice:
+    plugin: nil
+    source: NOTICE
+    source-type: file
+    override-build: |
+      license_dir=$CRAFT_PART_INSTALL/usr/share/doc
+      mkdir -p $license_dir
+      cp NOTICE $license_dir/
+      cp $SNAPCRAFT_PROJECT_DIR/LICENSE $license_dir/
+      cp $SNAPCRAFT_PROJECT_DIR/LICENSE-qwen4 $license_dir/
+
+components:
+  mmproj-35b-a3b-bf16-gguf:
+    type: standard
+    summary: Alibaba Qwen 4 35B A3B multimodal projector BF16 GGUF
+    description: Multimodal projector weights for Alibaba Qwen 4 35B A3B vision support in GGUF format
+
+  model-35b-a3b-q4-k-xl-1-of-8: &model-35b-a3b-q4-k-xl
+    type: standard
+    summary: Alibaba Qwen 4 35B A3B Q4_K_XL GGUF
+    description: Model weights for Alibaba Qwen 4 35B A3B in GGUF format
+
+  model-35b-a3b-q4-k-xl-2-of-8:
+    <<: *model-35b-a3b-q4-k-xl
+  model-35b-a3b-q4-k-xl-3-of-8:
+    <<: *model-35b-a3b-q4-k-xl
+  model-35b-a3b-q4-k-xl-4-of-8:
+    <<: *model-35b-a3b-q4-k-xl
+  model-35b-a3b-q4-k-xl-5-of-8:
+    <<: *model-35b-a3b-q4-k-xl
+  model-35b-a3b-q4-k-xl-6-of-8:
+    <<: *model-35b-a3b-q4-k-xl
+  model-35b-a3b-q4-k-xl-7-of-8:
+    <<: *model-35b-a3b-q4-k-xl
+  model-35b-a3b-q4-k-xl-8-of-8:
+    <<: *model-35b-a3b-q4-k-xl
+
+  llamacpp:
+    type: standard
+    summary: llama.cpp using default CPU instruction sets
+    description: LLM inference in C/C++
+
+  llamacpp-cuda:
+    type: standard
+    summary: llama.cpp with CUDA backend
+    description: LLM inference in C/C++
+
+apps:
+  qwen4:
+    command: bin/qwen4
+    completer: bin/snap-completer.bash
+    plugs:
+      - hardware-observe
+      - opengl
+      - network
+      - desktop # To open the webui in the browser
+    environment:
+      ADDITIONAL_FEATURES: chat, webui
+
+  server:
+    command: bin/server.sh
+    daemon: simple
+    plugs:
+      - network-bind
+      - hardware-observe
+      - opengl
+      - process-control
+      - home
+
+  server-webui:
+    command: bin/server-webui.sh
+    daemon: simple
+    plugs:
+      - network-bind
+
+lint:
+  ignore:
+    - metadata:
+      - license
+      - contact

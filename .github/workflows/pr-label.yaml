@@ -1,5 +1,5 @@
-# This workflow is triggered when a label is added to a pull request.
-# It runs the build/test workflow depending on the label applied to the PR.
+# This workflow is used to build and test pull requests when specific labels are applied.
+# Supported labels: trigger-build, trigger-tests
 name: PR Label
 
 on:
@@ -17,7 +17,6 @@ permissions:
 
 jobs:
   build-test:
-    # The applied label is used to select build/test tasks and as job's display name.
     name: ${{ github.event.label.name }}
     uses: canonical/inference-snaps-dev/.github/workflows/reuse-pr-build-test.yaml@v2
     with:
@@ -25,17 +24,17 @@ jobs:
       pr-number: "${{ github.event.pull_request.number }}"
       build-runner: |
         [
-          "ubuntu-24.04",
-          "ubuntu-24.04-arm"
+          ["amd64", "medium-extra", "noble", "self-hosted"],
+          ["arm64", "medium-extra", "noble", "self-hosted"]
         ]
-      # TODO: Adjust the test matrix to match the target hardware/engines.
       test-jobs-matrix: |
         [
           {
             "job-queue": "maas-systemtests-amd64",
             "provision-data": "distro: noble",
             "select-engine": "cpu",
-            "test-chat-tps": true
+            "test-chat-tps": true,
+            "test-image-prompt": true
           },
           {
             "job-queue": "anbox-nvidia-amd64",
@@ -43,11 +42,11 @@ jobs:
             "install-nvidia-driver-version": 595,
             "select-engine": "nvidia-gpu",
             "test-chat-tps": true,
-            "expected-tps": 9.4
+            "expected-tps": 6,
+            "test-image-prompt": true
           }
         ]
-      # TODO: Replace with the snap name.
-      snap-name: <snap-name>
+      snap-name: qwen4
       testflinger-client-id: ${{ vars.TESTFLINGER_CLIENT_ID }}
     secrets:
       store-credentials: ${{ secrets.STORE_LOGIN_PR }}

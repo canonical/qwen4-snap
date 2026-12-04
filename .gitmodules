@@ -1,4 +1,4 @@
 [submodule "dev"]
 	path = dev
-	url = https://github.com/canonical/inference-snaps-dev
+	url = https://github.com/canonical/inference-snaps-dev.git
 	branch = v2
