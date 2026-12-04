@@ -52,10 +52,27 @@ if ! grep -qE '^[[:space:]]*CUDA[0-9]+:' <<< "$devices"; then
   exit 1
 fi
 
-engram_shard_dir="$SNAP_COMMON/model-weights"
-engram_shard_path="$engram_shard_dir/engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
-echo "Downloading model engram..."
-hf download unsloth/Qwen4-35B-A3B-GGUF engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file --local-dir "$engram_shard_dir"
+engram_shard_dir="$SNAP_COMMON/model-weights/engram"
+engram_shard_base="$engram_shard_dir/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
+engram_shard_path="$engram_shard_base.$ENGRAM_REV"
+mkdir -p "$engram_shard_dir"
+
+# Delete other revisions, leftover partial merges, and the unversioned file from the former runtime download
+rm -f "$engram_shard_base" "$engram_shard_base".*.tmp
+shopt -s nullglob
+for file in "$engram_shard_base".*; do
+  if [ "$file" != "$engram_shard_path" ]; then
+    rm -f "$file"
+  fi
+done
+shopt -u nullglob
+
+# The engram model is split into multiple shards to bypass file size limitations; need to merge them before use
+if [ ! -f "$engram_shard_path" ]; then
+  echo "Merging engram shards into $engram_shard_path"
+  cat "$ENGRAM_SHARD_1" "$ENGRAM_SHARD_2" "$ENGRAM_SHARD_3" > "$engram_shard_path.tmp"
+  mv "$engram_shard_path.tmp" "$engram_shard_path"
+fi
 
 set -x
 # Adding --no-warmup to skip the model warmup phase during server startup in order to reduce resource usage if not needed.

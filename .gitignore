@@ -6,7 +6,7 @@ prime/
 stage/
 
 # Model weight files
-*.gguf
+components/
 
 # Dev tools
 dev/

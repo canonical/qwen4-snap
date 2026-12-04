@@ -4,7 +4,10 @@ description: Qwen 4 35B-A3B, a multimodal (text + vision) Mixture-of-Experts ins
 model-card-url: https://huggingface.co/inference-snaps/Qwen4-35B-A3B-GGUF-5GB
 quantization: Q4_K_XL
 
-disk-size: 37100M
+# ~25.6 GB model + mmproj components
+# + ~11.5 GB engram shard components
+# + ~11.5 GB merged engram copy created at runtime in $SNAP_COMMON
+disk-size: 48700M
 
 capabilities:
   - text
@@ -19,6 +22,9 @@ components:
   - model-35b-a3b-q4-k-xl-3-of-5
   - model-35b-a3b-q4-k-xl-4-of-5
   - model-35b-a3b-q4-k-xl-5-of-5
+  - engram-35b-a3b-iq4-nl-gguf-1-of-3
+  - engram-35b-a3b-iq4-nl-gguf-2-of-3
+  - engram-35b-a3b-iq4-nl-gguf-3-of-3
 
 environment:
   # The model is split into multiple shards, maintained in individual component directories.
@@ -28,6 +34,11 @@ environment:
   - MMPROJ_FILE=$SNAP_COMPONENTS/mmproj-35b-a3b-bf16-gguf/mmproj-BF16.gguf
   - SHARDS_DIR=/tmp/model-35b-a3b-q4-k-xl-shards
   - MODEL_FILE=$SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00005.gguf
+  - ENGRAM_SHARD_1=$SNAP_COMPONENTS/engram-35b-a3b-iq4-nl-gguf-1-of-3/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file.01
+  - ENGRAM_SHARD_2=$SNAP_COMPONENTS/engram-35b-a3b-iq4-nl-gguf-2-of-3/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file.02
+  - ENGRAM_SHARD_3=$SNAP_COMPONENTS/engram-35b-a3b-iq4-nl-gguf-3-of-3/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file.03
+  # The revision number should be bumped to force re-merge of engram shards when they change
+  - ENGRAM_REV=r1
 
 layout:
   $SHARDS_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00005.gguf:
