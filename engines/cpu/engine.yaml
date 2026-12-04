@@ -25,4 +25,4 @@ configurations:
   sleep-idle-seconds: 600
   min-context-size: 4096
   mtp-enabled: true
-  spec-draft-n-max: 3
+  spec-draft-n-max: 2
