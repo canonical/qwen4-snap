@@ -149,12 +149,6 @@ parts:
     build-packages:
       - wget
 
-  hf-cli:
-    source: engines
-    plugin: python
-    python-packages:
-      - huggingface_hub[cli]
-
   webui:
     plugin: dump
     source: https://github.com/canonical/inference-snaps-webui/releases/download/v1.1.1/inference-snaps-webui.tar.xz
@@ -202,6 +196,9 @@ parts:
       "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00003-of-00005.gguf": (component/model-35b-a3b-q4-k-xl-3-of-5)
       "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00004-of-00005.gguf": (component/model-35b-a3b-q4-k-xl-4-of-5)
       "model-35b-a3b-q4-k-xl-gguf/Qwen4-35B-A3B-UD-Q4_K_XL-00005-of-00005.gguf": (component/model-35b-a3b-q4-k-xl-5-of-5)
+      "engram-35b-a3b-iq4-nl-gguf/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file.01": (component/engram-35b-a3b-iq4-nl-gguf-1-of-3)
+      "engram-35b-a3b-iq4-nl-gguf/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file.02": (component/engram-35b-a3b-iq4-nl-gguf-2-of-3)
+      "engram-35b-a3b-iq4-nl-gguf/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file.03": (component/engram-35b-a3b-iq4-nl-gguf-3-of-3)
     prime:
       # Exclude everything not explicitly organized
       - -*
@@ -266,6 +263,16 @@ components:
     <<: *model-35b-a3b-q4-k-xl
   model-35b-a3b-q4-k-xl-5-of-5:
     <<: *model-35b-a3b-q4-k-xl
+
+  engram-35b-a3b-iq4-nl-gguf-1-of-3: &engram-35b-a3b-iq4-nl-gguf
+    type: standard
+    summary: Engram 35B A3B IQ4 NL GGUF
+    description: Engram model weights for 35B A3B IQ4 NL in GGUF format
+
+  engram-35b-a3b-iq4-nl-gguf-2-of-3:
+    <<: *engram-35b-a3b-iq4-nl-gguf
+  engram-35b-a3b-iq4-nl-gguf-3-of-3:
+    <<: *engram-35b-a3b-iq4-nl-gguf
 
   llamacpp:
     type: standard

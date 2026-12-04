@@ -8,6 +8,8 @@ ENGINE ?= cpu
 
 .PHONY: all help init init-submodules install-deps download-models \
 	model-35b-a3b-q4-k-xl \
+	mmproj-35b-a3b-bf16-gguf \
+	engram-35b-a3b-iq4-nl-gguf \
 	build install upload smoke-test
 
 all: help
@@ -57,11 +59,18 @@ init-submodules:
 		git submodule update --init; \
 	fi
 
-download-models: model-35b-a3b-q4-k-xl
+download-models: model-35b-a3b-q4-k-xl mmproj-35b-a3b-bf16-gguf engram-35b-a3b-iq4-nl-gguf
 
 model-35b-a3b-q4-k-xl:
-	@echo "Downloading Qwen 4 35B A3B model weights..."
 	$(hf) download inference-snaps/Qwen4-35B-A3B-GGUF-5GB \
+		--include "Qwen4-35B-A3B-UD-Q4_K_XL-0000*-of-00005.gguf" \
 		--local-dir components/model-35b-a3b-q4-k-xl-gguf
+
+mmproj-35b-a3b-bf16-gguf:
 	$(hf) download unsloth/Qwen4-35B-A3B-GGUF mmproj-BF16.gguf \
 		--local-dir components/mmproj-35b-a3b-bf16-gguf/
+
+engram-35b-a3b-iq4-nl-gguf:
+	$(hf) download inference-snaps/Qwen4-35B-A3B-GGUF-5GB \
+		--include "Qwen4-35B-A3B-engram-IQ4_NL.gguf_file.*" \
+		--local-dir components/engram-35b-a3b-iq4-nl-gguf
