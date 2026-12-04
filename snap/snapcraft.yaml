@@ -225,7 +225,7 @@ parts:
     plugin: dump
     source:
       - on amd64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-amd64+cuda12.9.tar.gz
-      - on arm64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.11.1/llamacpp-arm64+cuda12.9.tar.gz
+      - on arm64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-arm64+cuda12.9.tar.gz
     stage-packages:
       - libgomp1
     override-build: |
