@@ -24,6 +24,7 @@ model:
   default: qwen4-35b-a3b
   options:
     - qwen4-35b-a3b
+
 configurations:
   sleep-idle-seconds: 600
   min-context-size: 4096
