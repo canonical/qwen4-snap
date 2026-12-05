@@ -51,7 +51,7 @@ jobs:
             "select-engine": "cpu",
             "test-chat-tps": true,
             "test-image-prompt": true
-          },
+          }
         ]
       snap-name: qwen4
       testflinger-client-id: ${{ vars.TESTFLINGER_CLIENT_ID }}
