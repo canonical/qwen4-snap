@@ -12,6 +12,9 @@ devices:
   allof:
     - type: gpu
       vendor-id: 0x10de # Nvidia Corporation
+      # Minimum requirements for CUDA 13
+      compute-capability: ">=7.5"
+      driver-version: ">=580"
   anyof:
     - type: cpu
       architecture: amd64
