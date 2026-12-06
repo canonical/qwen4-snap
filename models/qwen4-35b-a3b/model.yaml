@@ -7,7 +7,9 @@ quantization: Q4_K_XL
 # ~25.6 GB model + mmproj components
 # + ~11.5 GB engram shard components
 # + ~11.5 GB merged engram copy created at runtime in $SNAP_COMMON
-disk-size: 48700M
+disk-size: 49G
+
+required-memory: 26G
 
 capabilities:
   - text
