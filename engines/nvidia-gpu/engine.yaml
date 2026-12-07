@@ -35,4 +35,3 @@ configurations:
   spec-draft-n-max: 2
   moe-cache-mib: 0
   moe-cache-cpu-share: 0.95
-  n-cpu-moe: 40

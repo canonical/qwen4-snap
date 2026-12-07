@@ -23,12 +23,6 @@ if [ "${mtp_enabled}" = "true" ]; then
   mtp_args=(--spec-type draft-mtp --spec-draft-n-max "$(modelctl get spec-draft-n-max)")
 fi
 
-n_cpu_moe="$(modelctl get n-cpu-moe)"
-if ! [[ "$n_cpu_moe" =~ ^[0-9]+$ ]]; then
-  echo "Invalid n-cpu-moe value '${n_cpu_moe}' (expected integer)." >&2
-  exit 1
-fi
-
 moe_args=()
 moe_cache_mib="$(modelctl get moe-cache-mib)"
 if [[ "${moe_cache_mib}" =~ ^[0-9]+$ ]] && [ "${moe_cache_mib}" -gt 0 ]; then
@@ -86,7 +80,6 @@ exec llama-server \
   --no-warmup \
   --sleep-idle-seconds "$sleep_idle_seconds" \
   --fit-ctx "$min_context_size" \
-  --n-cpu-moe "$n_cpu_moe" \
   -fa on \
   --jinja \
   -ctk q8_0 \
