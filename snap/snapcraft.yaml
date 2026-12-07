@@ -109,8 +109,8 @@ parts:
 
   cli:
     source:
-      - on amd64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-amd64.tar.xz
-      - on arm64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-arm64.tar.xz
+      - on amd64: https://github.com/canonical/inference-snaps/releases/download/v2.1.0/modelctl-linux-amd64.tar.xz
+      - on arm64: https://github.com/canonical/inference-snaps/releases/download/v2.1.0/modelctl-linux-arm64.tar.xz
     plugin: dump
     override-build: |
 
@@ -221,8 +221,8 @@ parts:
   llamacpp-cuda:
     plugin: dump
     source:
-      - on amd64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-amd64+cuda12.9.tar.gz
-      - on arm64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-arm64+cuda12.9.tar.gz
+      - on amd64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-amd64+cuda13.4.tar.gz
+      - on arm64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.1.1/llamacpp-arm64+cuda13.4.tar.gz
     stage-packages:
       - libgomp1
     override-build: |
