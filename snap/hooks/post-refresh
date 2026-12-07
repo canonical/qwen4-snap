@@ -10,4 +10,4 @@ exec 2> >(logger --stderr --priority error --tag=$tag)
 #
 # Refresh the active engine
 #
-modelctl use-engine --fix --assume-yes --fallback=cpu
+modelctl use-engine --fix --assume-yes --fallback=cpu --verbose
