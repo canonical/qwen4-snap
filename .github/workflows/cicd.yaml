@@ -28,5 +28,10 @@ jobs:
       snap-name: qwen4
       smoke-test-engine: cpu
       smoke-test-features: openai_models, openai_chat_text
+      smoke-test-runner: |
+        [
+          ["amd64", "large", "noble", "self-hosted"],
+          ["arm64", "large", "noble", "self-hosted"]
+        ]
     secrets:
       store-credentials: ${{ secrets.STORE_LOGIN_MAIN }}
