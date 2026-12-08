@@ -24,6 +24,11 @@ jobs:
           ["amd64", "medium-extra", "noble", "self-hosted"],
           ["arm64", "medium-extra", "noble", "self-hosted"]
         ]
+      smoke-test-runner: |
+        [
+          ["amd64", "xlarge", "noble", "self-hosted"],
+          ["arm64", "xlarge", "noble", "self-hosted"]
+        ]
       store-track: latest
       snap-name: qwen4
       smoke-test-engine: cpu
