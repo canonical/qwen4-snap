@@ -9,6 +9,7 @@ The snap includes the following hardware-optimized inference engines:
 
 * cpu: CPU-optimized for workstations
 * nvidia-gpu: CUDA-optimized for workstation GPUs
+* vulkan: Vulkan-optimized for AMD and Intel GPUs
 
 The most suitable engine is automatically selected based on the available hardware.
 

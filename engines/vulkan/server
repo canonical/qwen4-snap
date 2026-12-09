@@ -1,0 +1,108 @@
+#!/bin/bash -eu
+
+port="$(modelctl get http.port)"
+host="$(modelctl get http.host)"
+sleep_idle_seconds="$(modelctl get sleep-idle-seconds)"
+min_context_size="$(modelctl get min-context-size)"
+model_name=$("$SNAP_NAME" model --format=json | jq -r '.name')
+
+extra_args=()
+verbose="$(modelctl get verbose)"
+if [ "${verbose}" = "true" ]; then
+  extra_args+=(--verbose)
+fi
+
+mmproj_args=()
+if [ -n "${MMPROJ_FILE:-}" ]; then
+  mmproj_args=(--mmproj "$MMPROJ_FILE")
+fi
+
+mtp_args=()
+mtp_enabled="$(modelctl get mtp-enabled)"
+if [ "${mtp_enabled}" = "true" ]; then
+  mtp_args=(--spec-type draft-mtp --spec-draft-n-max "$(modelctl get spec-draft-n-max)")
+fi
+
+moe_args=()
+moe_cache_mib="$(modelctl get moe-cache-mib)"
+if [[ "${moe_cache_mib}" =~ ^[0-9]+$ ]] && [ "${moe_cache_mib}" -gt 0 ]; then
+  moe_args=(--cpu-moe --moe-cache-mib "${moe_cache_mib}")
+  moe_cache_cpu_share="$(modelctl get moe-cache-cpu-share)"
+  if [[ "${moe_cache_cpu_share}" =~ ^(0|1|0?\.[0-9]+|1\.0+)$ ]]; then
+    moe_args+=(--moe-cache-cpu-share "${moe_cache_cpu_share}")
+  else
+    echo "Invalid moe-cache-cpu-share value '${moe_cache_cpu_share}' (expected float in [0,1]). Option ignored." >&2
+  fi
+fi
+
+# Point the Vulkan loader at the ICDs shipped in the llamacpp-vulkan component.
+# The loader also probes the default ICD locations, so these are additive.
+if [ -n "${VULKAN_ICD_PATH:-}" ]; then
+  icd_files=""
+  for icd_file in "$VULKAN_ICD_PATH"/*.json; do
+    [ -e "$icd_file" ] || continue
+    icd_files="$icd_files:$icd_file"
+  done
+  if [ -n "$icd_files" ]; then
+    export VK_DRIVER_FILES="${icd_files:1}" # Modern loader variable
+    export VK_ICD_FILENAMES="$VK_DRIVER_FILES" # Deprecated, kept for compatibility
+  fi
+fi
+
+# ggml reports CPU-type devices (e.g. Mesa's lavapipe) as filtered out when
+# listing devices, so an empty list means there is no usable Vulkan GPU.
+if ! devices="$(llama-server --list-devices 2>&1)"; then
+  printf '%s\n' "$devices" >&2
+  echo "Failed to query Vulkan devices." >&2
+  exit 1
+fi
+if ! grep -qE '^[[:space:]]*Vulkan[0-9]+:' <<< "$devices"; then
+  printf '%s\n' "$devices" >&2
+  echo "No Vulkan device found." >&2
+  exit 1
+fi
+
+engram_shard_dir="$SNAP_COMMON/model-weights/engram"
+engram_shard_base="$engram_shard_dir/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
+engram_shard_path="$engram_shard_base.$ENGRAM_REV"
+mkdir -p "$engram_shard_dir"
+
+# Delete other revisions, leftover partial merges, and the unversioned file from the former runtime download
+rm -f "$engram_shard_base" "$engram_shard_base".*.tmp
+shopt -s nullglob
+for file in "$engram_shard_base".*; do
+  if [ "$file" != "$engram_shard_path" ]; then
+    rm -f "$file"
+  fi
+done
+shopt -u nullglob
+
+# The engram model is split into multiple shards to bypass file size limitations; need to merge them before use
+if [ ! -f "$engram_shard_path" ]; then
+  echo "Merging engram shards into $engram_shard_path"
+  cat "$ENGRAM_SHARD_1" "$ENGRAM_SHARD_2" "$ENGRAM_SHARD_3" > "$engram_shard_path.tmp"
+  mv "$engram_shard_path.tmp" "$engram_shard_path"
+fi
+
+set -x
+# Adding --no-warmup to skip the model warmup phase during server startup in order to reduce resource usage if not needed.
+exec llama-server \
+  --model "$MODEL_FILE" \
+  --shard "$engram_shard_path" \
+  --alias "$model_name" \
+  "${mmproj_args[@]}" \
+  --port "$port" \
+  --host "$host" \
+  --no-warmup \
+  --sleep-idle-seconds "$sleep_idle_seconds" \
+  --fit-ctx "$min_context_size" \
+  --flash-attn on \
+  --jinja \
+  --cache-type-k q8_0 \
+  --cache-type-v q8_0 \
+  --override-tensor per_layer_token_embd=CPU \
+  --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 \
+  "${extra_args[@]}" \
+  "${mtp_args[@]}" \
+  "${moe_args[@]}" \
+  "$@"

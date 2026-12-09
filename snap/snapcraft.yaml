@@ -11,6 +11,7 @@ description: |
 
   * cpu: CPU-optimized for workstations
   * nvidia-gpu: CUDA-optimized for workstation GPUs
+  * vulkan: Vulkan-optimized for AMD and Intel GPUs
 
   The most suitable engine is automatically selected based on the available hardware.
 
@@ -233,6 +234,40 @@ parts:
     organize:
       "*": (component/llamacpp-cuda)
 
+  # canonical/llama.cpp-builds does not publish a Vulkan artifact (it builds
+  # the CPU, oneMKL, CUDA and ROCm variants only), so this part consumes the
+  # upstream ggml-org/llama.cpp release binaries instead, following the
+  # pattern used by inkling-2-mini-snap and ternary-bonsai-2. Renovate keeps
+  # the build number up to date; it only has to stay new enough for the qwen4
+  # architecture and the flags the vulkan engine server passes (--shard,
+  # --spec-type draft-mtp, --override-tensor, --moe-cache-mib).
+  llamacpp-vulkan:
+    plugin: dump
+    source:
+      - on amd64: https://github.com/ggml-org/llama.cpp/releases/download/b13098/llama-b13098-bin-ubuntu-vulkan-x64.tar.gz
+      - on arm64: https://github.com/ggml-org/llama.cpp/releases/download/b13098/llama-b13098-bin-ubuntu-vulkan-arm64.tar.gz
+    stage-packages:
+      - libgomp1
+      - libvulkan1
+      - mesa-vulkan-drivers
+    override-build: |
+      # Keep binaries and shared libraries together in bin/: the prebuilt
+      # binaries use an $ORIGIN RUNPATH and the ggml dynamic backend loader
+      # looks for libggml-*.so next to the executables.
+      mkdir -p bin
+      mv llama* ggml-rpc-server lib* bin/
+      craftctl default
+
+      # Keep the license in the snap, not in the component
+      mkdir -p "$CRAFT_PRIME/usr/share/doc/llama.cpp+vulkan"
+      if [ -f "$CRAFT_PART_INSTALL/LICENSE" ]; then
+        mv -f "$CRAFT_PART_INSTALL/LICENSE" "$CRAFT_PRIME/usr/share/doc/llama.cpp+vulkan/LICENSE"
+      else
+        mv -f "$CRAFT_PART_INSTALL/licenses" "$CRAFT_PRIME/usr/share/doc/llama.cpp+vulkan"
+      fi
+    organize:
+      "*": (component/llamacpp-vulkan)
+
   notice:
     plugin: nil
     source: NOTICE
@@ -282,6 +317,11 @@ components:
   llamacpp-cuda:
     type: standard
     summary: llama.cpp with CUDA backend
+    description: LLM inference in C/C++
+
+  llamacpp-vulkan:
+    type: standard
+    summary: llama.cpp with Vulkan backend
     description: LLM inference in C/C++
 
 apps:
