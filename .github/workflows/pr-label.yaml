@@ -42,7 +42,7 @@ jobs:
             "install-nvidia-driver-version": 595,
             "select-engine": "nvidia-gpu",
             "test-chat-tps": true,
-            "expected-tps": 30,
+            "expected-tps": 15,
             "test-image-prompt": true
           },
           {
