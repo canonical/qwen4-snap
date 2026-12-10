@@ -11,7 +11,7 @@ description: |
 
   * cpu: CPU-optimized for workstations
   * nvidia-gpu: CUDA-optimized for workstation GPUs
-  * vulkan: Vulkan-optimized for AMD and Intel GPUs
+  * vulkan: Vulkan-optimized for generic GPUs
 
   The most suitable engine is automatically selected based on the available hardware.
 
@@ -63,7 +63,14 @@ slots:
 plugs:
   # To allow side-loading models into server (root daemon) from user home directory
   home:
+plugs:
+  # To allow side-loading models into server (root daemon) from user home directory
+  home:
     read: all
+  # Needed when using the vulkan engine
+  gpu-2404:
+    interface: content
+    target: $SNAP/gpu-2404
 
 environment:
   SNAP_COMPONENTS: /snap/$SNAP_INSTANCE_NAME/components/$SNAP_REVISION
@@ -249,7 +256,6 @@ parts:
     stage-packages:
       - libgomp1
       - libvulkan1
-      - mesa-vulkan-drivers
     override-build: |
       # Keep binaries and shared libraries together in bin/: the prebuilt
       # binaries use an $ORIGIN RUNPATH and the ggml dynamic backend loader
@@ -267,6 +273,16 @@ parts:
       fi
     organize:
       "*": (component/llamacpp-vulkan)
+
+  # For Vulkan support
+  gpu-2404:
+    source: https://github.com/canonical/gpu-snap.git
+    plugin: dump
+    organize:
+      "bin/gpu-2404-wrapper": (component/llamacpp-vulkan)/bin/gpu-2404-wrapper
+    prime:
+      # Exclude everything not explicitly organized
+      - -*
 
   notice:
     plugin: nil

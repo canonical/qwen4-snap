@@ -35,23 +35,10 @@ if [[ "${moe_cache_mib}" =~ ^[0-9]+$ ]] && [ "${moe_cache_mib}" -gt 0 ]; then
   fi
 fi
 
-# Point the Vulkan loader at the ICDs shipped in the llamacpp-vulkan component.
-# The loader also probes the default ICD locations, so these are additive.
-if [ -n "${VULKAN_ICD_PATH:-}" ]; then
-  icd_files=""
-  for icd_file in "$VULKAN_ICD_PATH"/*.json; do
-    [ -e "$icd_file" ] || continue
-    icd_files="$icd_files:$icd_file"
-  done
-  if [ -n "$icd_files" ]; then
-    export VK_DRIVER_FILES="${icd_files:1}" # Modern loader variable
-    export VK_ICD_FILENAMES="$VK_DRIVER_FILES" # Deprecated, kept for compatibility
-  fi
-fi
 
 # ggml reports CPU-type devices (e.g. Mesa's lavapipe) as filtered out when
 # listing devices, so an empty list means there is no usable Vulkan GPU.
-if ! devices="$(llama-server --list-devices 2>&1)"; then
+if ! devices="$(gpu-2404-wrapper llama-server --list-devices 2>&1)"; then
   printf '%s\n' "$devices" >&2
   echo "Failed to query Vulkan devices." >&2
   exit 1
@@ -86,7 +73,7 @@ fi
 
 set -x
 # Adding --no-warmup to skip the model warmup phase during server startup in order to reduce resource usage if not needed.
-exec llama-server \
+exec gpu-2404-wrapper llama-server \
   --model "$MODEL_FILE" \
   --shard "$engram_shard_path" \
   --alias "$model_name" \
@@ -100,7 +87,6 @@ exec llama-server \
   --jinja \
   --cache-type-k q8_0 \
   --cache-type-v q8_0 \
-  --override-tensor per_layer_token_embd=CPU \
   --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 \
   "${extra_args[@]}" \
   "${mtp_args[@]}" \
