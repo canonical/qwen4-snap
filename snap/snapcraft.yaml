@@ -63,9 +63,6 @@ slots:
 plugs:
   # To allow side-loading models into server (root daemon) from user home directory
   home:
-plugs:
-  # To allow side-loading models into server (root daemon) from user home directory
-  home:
     read: all
   # Needed when using the vulkan engine
   gpu-2404:
