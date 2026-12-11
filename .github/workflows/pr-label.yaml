@@ -52,6 +52,16 @@ jobs:
             "test-chat-tps": true,
             "test-image-prompt": true
           }
+          # TODO: AMD/Vulkan coverage. Enable once a Testflinger queue with an
+          # AMD GPU (Mesa RADV) is available, and set expected-tps from a run:
+          # {
+          #   "job-queue": "anbox-amd-amd64",
+          #   "provision-data": "distro: noble",
+          #   "select-engine": "vulkan",
+          #   "test-chat-tps": true,
+          #   "expected-tps": 10,
+          #   "test-image-prompt": true
+          # }
         ]
       snap-name: qwen4
       testflinger-client-id: ${{ vars.TESTFLINGER_CLIENT_ID }}
