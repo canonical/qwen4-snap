@@ -25,6 +25,22 @@ qwen4
 > [!TIP]
 > Some accelerators require extra [drivers](https://documentation.ubuntu.com/inference-snaps/how-to/setup/drivers/) to be usable with this snap.
 
+#### Configuration
+
+Two settings can be tuned without leaving the snap:
+
+```shell
+# Upper bound for the KV pool, in tokens. The model supports up to 1048576, and
+# the default is a conservative 32768. Raise it to use longer contexts.
+qwen4 set max-context-size=131072
+
+# Reasoning effort given to the chat template: default, off, low, high or xhigh.
+# 'default' keeps the template default, which is 'high' for this model.
+qwen4 set reasoning-effort=low
+```
+
+Changes restart the server, which then reloads the model.
+
 ## Resources
 
 📚 **[Documentation](https://documentation.ubuntu.com/inference-snaps/)**, learn how to use inference snaps

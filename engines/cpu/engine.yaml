@@ -24,5 +24,17 @@ model:
 configurations:
   sleep-idle-seconds: 600
   min-context-size: 4096
+  # Upper bound for the KV pool. --fit-ctx is only a minimum, so without an
+  # explicit context size --fit keeps growing the KV pool of this 1M-context
+  # model until memory runs out. Raise it for longer conversations, or lower
+  # it to leave more memory for model layers (and, with the GPU engine, for
+  # layers to offload to VRAM):
+  #   qwen4 set max-context-size=131072
+  max-context-size: 32768
+  # Reasoning effort handed to the chat template. 'default' keeps the template
+  # default, which is 'high' for this model; this model documents 'off', 'low',
+  # 'high' and 'xhigh'. Override it with:
+  #   qwen4 set reasoning-effort=low
+  reasoning-effort: default
   mtp-enabled: true
   spec-draft-n-max: 2
