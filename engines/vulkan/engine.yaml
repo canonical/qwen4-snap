@@ -1,0 +1,37 @@
+name: vulkan
+summary: Vulkan acceleration generic GPUs
+description: |
+  This engine uses llama.cpp with the Vulkan backend for
+  generic GPU acceleration.
+
+vendor: Canonical Ltd
+
+devices:
+  anyof:
+    - type: gpu
+      vendor-id: 0x1002 # AMD
+      snap-connections: [gpu-2404]
+    - type: gpu
+      vendor-id: 0x8086 # Intel
+      snap-connections: [gpu-2404]
+    - type: gpu
+      vendor-id: 0x10de # Nvidia Corporation
+      snap-connections: [gpu-2404]
+
+runtime: llamacpp-vulkan
+
+model:
+  default: qwen4-35b-a3b
+  options:
+    - qwen4-35b-a3b
+
+configurations:
+  sleep-idle-seconds: 600
+  min-context-size: 4096
+  mtp-enabled: true
+  spec-draft-n-max: 2
+  # Off by default: only useful when the GPU cannot hold all the MoE experts,
+  # in which case llama.cpp keeps them in RAM and caches part of them on the
+  # GPU. See the nvidia-gpu engine for the same knobs.
+  moe-cache-mib: 0
+  moe-cache-cpu-share: 0.95

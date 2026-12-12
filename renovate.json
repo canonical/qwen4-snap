@@ -2,5 +2,21 @@
   "extends": [
     "config:recommended",
     "github>canonical/inference-snaps-dev//renovate/default.jsonc#v2"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update the upstream llama.cpp Vulkan builds",
+      "managerFilePatterns": [
+        "snap/snapcraft.yaml"
+      ],
+      "matchStrings": [
+        "https://github\\.com/ggml-org/llama\\.cpp/releases/download/b(?<currentValue>\\d+)/llama-b\\d+-bin-ubuntu-vulkan-(?:x64|arm64)\\.tar\\.gz"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "ggml-org/llama.cpp",
+      "extractVersionTemplate": "^b(?<version>\\d+)$",
+      "versioningTemplate": "regex:^(?<minor>\\d+)$"
+    }
   ]
 }
