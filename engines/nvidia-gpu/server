@@ -4,6 +4,8 @@ port="$(modelctl get http.port)"
 host="$(modelctl get http.host)"
 sleep_idle_seconds="$(modelctl get sleep-idle-seconds)"
 min_context_size="$(modelctl get min-context-size)"
+max_context_size="$(modelctl get max-context-size)"
+reasoning_effort="$(modelctl get reasoning-effort)"
 model_name=$("$SNAP_NAME" model --format=json | jq -r '.name')
 
 extra_args=()
@@ -21,6 +23,21 @@ mtp_args=()
 mtp_enabled="$(modelctl get mtp-enabled)"
 if [ "${mtp_enabled}" = "true" ]; then
   mtp_args=(--spec-type draft-mtp --spec-draft-n-max "$(modelctl get spec-draft-n-max)")
+fi
+
+# --fit-ctx is a minimum: with no explicit context size, --fit keeps growing the
+# KV pool of this 1M-context model until memory runs out.
+ctx_args=()
+if [[ "${max_context_size}" =~ ^[0-9]+$ ]] && [ "${max_context_size}" -gt 0 ]; then
+  ctx_args=(--ctx-size "${max_context_size}")
+elif [ -n "${max_context_size}" ]; then
+  echo "Invalid max-context-size value '${max_context_size}' (expected a positive integer). Option ignored." >&2
+fi
+
+# 'default' keeps whatever the chat template ships with, which is 'high' for this model
+reasoning_args=()
+if [ -n "${reasoning_effort}" ] && [ "${reasoning_effort}" != "default" ]; then
+  reasoning_args=(--reasoning-effort "${reasoning_effort}")
 fi
 
 moe_args=()
@@ -80,11 +97,13 @@ exec llama-server \
   --no-warmup \
   --sleep-idle-seconds "$sleep_idle_seconds" \
   --fit-ctx "$min_context_size" \
+  "${ctx_args[@]}" \
   --flash-attn on \
   --jinja \
   --cache-type-k q8_0 \
   --cache-type-v q8_0 \
   --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 \
+  "${reasoning_args[@]}" \
   "${extra_args[@]}" \
   "${mtp_args[@]}" \
   "${moe_args[@]}" \
